@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SOLAR AI{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="text-center text-white mb-4">
+            <h1 class="display-4 fw-bold">
+                <i class="fas fa-robot me-3"></i>Welcome to SOLAR AI
+            </h1>
+            <p class="lead">Your Personal Academic Progress Tracker with Solo Leveling Mechanics</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="level-badge">Level {{ user.level }}</span>
+                </div>
+                <h5 class="card-title">Current Level</h5>
+                <p class="card-text">{{ user.current_xp }} / {{ user.xp_for_next_level }} XP</p>
+                <div class="progress">
+                    <div class="progress-bar bg-primary" role="progressbar" 
+                         style="width: {{ user.progress_percentage }}%">
+                        {{ user.progress_percentage }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="xp-badge">{{ user.total_xp }} XP</span>
+                </div>
+                <h5 class="card-title">Total XP Earned</h5>
+                <p class="card-text">{{ user.study_sessions_count }} Study Sessions</p>
+                <small class="text-muted">{{ user.total_study_time }} hours studied</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="streak-badge">{{ user.study_streak }} Day Streak</span>
+                </div>
+                <h5 class="card-title">Study Streak</h5>
+                <p class="card-text">Keep it up! Study daily to maintain your streak</p>
+                <small class="text-muted">Last studied: {{ user.last_study_date }}</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="badge bg-success fs-6">{{ user.achievements_count }}</span>
+                </div>
+                <h5 class="card-title">Achievements</h5>
+                <p class="card-text">{{ user.recent_achievement or "Keep studying to unlock achievements!" }}</p>
+                <small class="text-muted">{{ user.achievements_count }} unlocked</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-primary w-100" onclick="startStudySession()">
+                            <i class="fas fa-play me-2"></i>Start Study Session
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-success w-100" onclick="logQuickSession()">
+                            <i class="fas fa-clock me-2"></i>Log 25min Session
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-warning w-100" onclick="showVoiceCommands()">
+                            <i class="fas fa-microphone me-2"></i>Voice Commands
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-info w-100" onclick="window.location.href='/diary'">
+                            <i class="fas fa-book me-2"></i>Academic Diary
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Overview -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Weekly Progress
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="weeklyProgressChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-pie-chart me-2"></i>Subject Distribution
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="subjectDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Study Sessions
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Duration</th>
+                                    <th>XP Earned</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in recent_sessions %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">{{ session.subject }}</span>
+                                    </td>
+                                    <td>{{ session.duration }} min</td>
+                                    <td>
+                                        <span class="badge bg-success">+{{ session.xp_earned }} XP</span>
+                                    </td>
+                                    <td>{{ session.date }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-book-open fa-3x mb-3"></i>
+                        <p>No study sessions recorded yet. Start studying to see your progress!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>Upcoming Deadlines
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if upcoming_deadlines %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Subject</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for deadline in upcoming_deadlines %}
+                                <tr class="{{ get_priority_class(deadline.priority) }}">
+                                    <td>{{ deadline.title }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ deadline.subject }}</span>
+                                    </td>
+                                    <td>{{ deadline.due_date }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if deadline.priority == 'high' else 'warning' if deadline.priority == 'medium' else 'info' }}">
+                                            {{ deadline.priority }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-check fa-3x mb-3"></i>
+                        <p>No upcoming deadlines. Great job staying organized!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Voice Command Modal -->
+<div class="modal fade" id="voiceCommandsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-microphone me-2"></i>Voice Commands
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-play me-2"></i>Study Sessions</h6>
+                        <ul class="list-unstyled">
+                            <li><code>"Start study session"</code></li>
+                            <li><code>"Log 30 minutes of [subject]"</code></li>
+                            <li><code>"End study session"</code></li>
+                            <li><code>"Show my progress"</code></li>
+                        </ul>
+                        
+                        <h6><i class="fas fa-graduation-cap me-2"></i>Quad-Degree</h6>
+                        <ul class="list-unstyled">
+                            <li><code>"Add assignment [title] due [date]"</code></li>
+                            <li><code>"Schedule exam [subject] on [date]"</code></li>
+                            <li><code>"Show assignments"</code></li>
+                            <li><code>"Update assignment status"</code></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-brain me-2"></i>GATE Preparation</h6>
+                        <ul class="list-unstyled">
+                            <li><code>"Set GATE target [score]"</code></li>
+                            <li><code>"Schedule mock test"</code></li>
+                            <li><code>"Log mock test score [score]"</code></li>
+                            <li><code>"Show GATE progress"</code></li>
+                        </ul>
+                        
+                        <h6><i class="fas fa-cog me-2"></i>General</h6>
+                        <ul class="list-unstyled">
+                            <li><code>"What can I say?"</code></li>
+                            <li><code>"Help"</code></li>
+                            <li><code>"Show dashboard"</code></li>
+                            <li><code>"Generate weekly report"</code></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <strong>Tip:</strong> Start commands with "SOLAR" to activate voice recognition!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart.js configurations
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    };
+    
+    // Weekly Progress Chart
+    const weeklyCtx = document.getElementById('weeklyProgressChart').getContext('2d');
+    new Chart(weeklyCtx, {
+        type: 'line',
+        data: {
+            labels: {{ weekly_labels | tojson }},
+            datasets: [{
+                label: 'Study Hours',
+                data: {{ weekly_data | tojson }},
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: chartOptions
+    });
+    
+    // Subject Distribution Chart
+    const subjectCtx = document.getElementById('subjectDistributionChart').getContext('2d');
+    new Chart(subjectCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ subject_labels | tojson }},
+            datasets: [{
+                data: {{ subject_data | tojson }},
+                backgroundColor: [
+                    '#667eea',
+                    '#764ba2',
+                    '#f093fb',
+                    '#f5576c',
+                    '#4facfe',
+                    '#00f2fe'
+                ]
+            }]
+        },
+        options: chartOptions
+    });
+    
+    // Quick action functions
+    async function startStudySession() {
+        const subject = prompt('Enter subject name:');
+        if (subject) {
+            const result = await apiCall('start-study-session', { subject: subject });
+            if (result.success) {
+                showNotification('Study session started!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+    }
+    
+    async function logQuickSession() {
+        const subject = prompt('Enter subject name:');
+        if (subject) {
+            const result = await apiCall('log-study-session', {
+                subject: subject,
+                duration: 25,
+                notes: 'Quick 25-minute session'
+            });
+            if (result.success) {
+                showNotification('Session logged! +25 XP earned', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+    }
+    
+    function showVoiceCommands() {
+        new bootstrap.Modal(document.getElementById('voiceCommandsModal')).show();
+    }
+    
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+        socket.emit('request_dashboard_update');
+    }, 30000);
+</script>
+{% endblock %}

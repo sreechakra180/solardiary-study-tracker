@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+
+{% block title %}Voice Commands - SOLAR AI{% endblock %}
+
+{% block content %}
+<!-- Voice Command Interface -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="text-center text-white mb-4">
+            <h1 class="display-4 fw-bold">
+                <i class="fas fa-microphone me-3"></i>Voice Commands
+            </h1>
+            <p class="lead">Control SOLAR AI with your voice - Just say "SOLAR" to activate</p>
+        </div>
+    </div>
+</div>
+
+<!-- Voice Control Panel -->
+<div class="row mb-4">
+    <div class="col-lg-8 mx-auto">
+        <div class="voice-command-panel text-center">
+            <h3 class="text-white mb-4">
+                <i class="fas fa-microphone-alt me-2"></i>Voice Assistant
+            </h3>
+            
+            <div class="mb-4">
+                <button id="voiceButton" class="voice-button" onclick="toggleVoiceRecognition()">
+                    <i id="voiceIcon" class="fas fa-microphone"></i>
+                </button>
+            </div>
+            
+            <div class="mb-3">
+                <div id="voiceStatus" class="text-white fs-5">
+                    <i class="fas fa-circle text-success me-2"></i>Ready to listen
+                </div>
+            </div>
+            
+            <div id="transcriptArea" class="mb-3" style="display: none;">
+                <div class="card bg-dark text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">What I heard:</h6>
+                        <p id="transcriptText" class="card-text mb-0"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="responseArea" class="mb-3" style="display: none;">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Response:</h6>
+                        <p id="responseText" class="card-text mb-0"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <strong>How to use:</strong>
+                <ol class="text-start mb-0">
+                    <li>Click the microphone button or say "SOLAR" to activate</li>
+                    <li>Wait for the "Listening..." prompt</li>
+                    <li>Give your command clearly</li>
+                    <li>Wait for the AI response</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Command Categories -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-play-circle me-2"></i>Study Session Commands
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <code>"Start study session"</code>
+                        <small class="text-muted d-block">Begin a new study session</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Log 30 minutes of [subject]"</code>
+                        <small class="text-muted d-block">Record study time</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"End study session"</code>
+                        <small class="text-muted d-block">Finish current session</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Show my progress"</code>
+                        <small class="text-muted d-block">Get progress summary</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-graduation-cap me-2"></i>Quad-Degree Commands
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <code>"Add assignment [title] due [date]"</code>
+                        <small class="text-muted d-block">Create new assignment</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Schedule exam [subject] on [date]"</code>
+                        <small class="text-muted d-block">Add exam to calendar</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Show assignments"</code>
+                        <small class="text-muted d-block">List all assignments</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Update assignment [title] status [status]"</code>
+                        <small class="text-muted d-block">Change assignment status</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-brain me-2"></i>GATE Preparation Commands
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <code>"Set GATE target [score]"</code>
+                        <small class="text-muted d-block">Set your GATE target score</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Schedule mock test"</code>
+                        <small class="text-muted d-block">Plan a mock test</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Log mock test score [score]"</code>
+                        <small class="text-muted d-block">Record test results</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Show GATE progress"</code>
+                        <small class="text-muted d-block">Get GATE preparation summary</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>General Commands
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <code>"What can I say?"</code>
+                        <small class="text-muted d-block">Show available commands</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Help"</code>
+                        <small class="text-muted d-block">Get help information</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Show dashboard"</code>
+                        <small class="text-muted d-block">Go to main dashboard</small>
+                    </li>
+                    <li class="mb-2">
+                        <code>"Generate weekly report"</code>
+                        <small class="text-muted d-block">Create progress report</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Voice Commands -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Voice Commands
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_commands %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Command</th>
+                                    <th>Response</th>
+                                    <th>Timestamp</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for command in recent_commands %}
+                                <tr>
+                                    <td><code>{{ command.command }}</code></td>
+                                    <td>{{ command.response }}</td>
+                                    <td>{{ command.timestamp }}</td>
+                                    <td>
+                                        {% if command.success %}
+                                            <span class="badge bg-success">Success</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-microphone fa-3x mb-3"></i>
+                        <p>No voice commands recorded yet. Try saying "SOLAR" to start!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let recognition;
+    let isListening = false;
+    let wakeWordDetected = false;
+    
+    // Initialize speech recognition
+    function initSpeechRecognition() {
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+        } else if ('SpeechRecognition' in window) {
+            recognition = new SpeechRecognition();
+        } else {
+            showNotification('Speech recognition not supported in your browser', 'warning');
+            return false;
+        }
+        
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+        
+        recognition.onstart = function() {
+            isListening = true;
+            updateVoiceStatus('listening', 'Listening...');
+            document.getElementById('voiceButton').classList.add('recording');
+        };
+        
+        recognition.onresult = function(event) {
+            let finalTranscript = '';
+            let interimTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript.toLowerCase().trim();
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+            
+            // Check for wake word
+            if (!wakeWordDetected && finalTranscript.includes('solar')) {
+                wakeWordDetected = true;
+                showNotification('Wake word detected! Ready for command', 'success');
+                updateVoiceStatus('awake', 'Ready for command');
+            }
+            
+            // Process command if wake word was detected
+            if (wakeWordDetected && finalTranscript) {
+                displayTranscript(finalTranscript);
+                processVoiceCommand(finalTranscript);
+                wakeWordDetected = false;
+            }
+            
+            if (interimTranscript) {
+                displayTranscript(interimTranscript, true);
+            }
+        };
+        
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            updateVoiceStatus('error', 'Error: ' + event.error);
+            stopVoiceRecognition();
+        };
+        
+        recognition.onend = function() {
+            isListening = false;
+            updateVoiceStatus('ready', 'Ready to listen');
+            document.getElementById('voiceButton').classList.remove('recording');
+        };
+        
+        return true;
+    }
+    
+    function toggleVoiceRecognition() {
+        if (!recognition) {
+            if (!initSpeechRecognition()) {
+                return;
+            }
+        }
+        
+        if (isListening) {
+            stopVoiceRecognition();
+        } else {
+            startVoiceRecognition();
+        }
+    }
+    
+    function startVoiceRecognition() {
+        try {
+            recognition.start();
+        } catch (error) {
+            console.error('Error starting speech recognition:', error);
+            showNotification('Error starting voice recognition', 'danger');
+        }
+    }
+    
+    function stopVoiceRecognition() {
+        if (recognition) {
+            recognition.stop();
+        }
+        wakeWordDetected = false;
+    }
+    
+    function updateVoiceStatus(status, message) {
+        const statusElement = document.getElementById('voiceStatus');
+        let iconClass = 'fa-circle';
+        let iconColor = 'text-success';
+        
+        switch (status) {
+            case 'listening':
+                iconColor = 'text-warning';
+                break;
+            case 'processing':
+                iconClass = 'fa-spinner fa-spin';
+                iconColor = 'text-info';
+                break;
+            case 'error':
+                iconColor = 'text-danger';
+                break;
+            case 'awake':
+                iconColor = 'text-primary';
+                break;
+        }
+        
+        statusElement.innerHTML = `<i class="fas ${iconClass} ${iconColor} me-2"></i>${message}`;
+    }
+    
+    function displayTranscript(text, isInterim = false) {
+        const transcriptArea = document.getElementById('transcriptArea');
+        const transcriptText = document.getElementById('transcriptText');
+        
+        transcriptArea.style.display = 'block';
+        transcriptText.textContent = text;
+        transcriptText.style.opacity = isInterim ? '0.7' : '1';
+    }
+    
+    function displayResponse(text) {
+        const responseArea = document.getElementById('responseArea');
+        const responseText = document.getElementById('responseText');
+        
+        responseArea.style.display = 'block';
+        responseText.textContent = text;
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            responseArea.style.display = 'none';
+        }, 5000);
+    }
+    
+    async function processVoiceCommand(command) {
+        updateVoiceStatus('processing', 'Processing command...');
+        
+        try {
+            const result = await apiCall('process-voice-command', { command: command });
+            
+            if (result.success) {
+                displayResponse(result.response);
+                showNotification('Command processed successfully!', 'success');
+                
+                // Refresh data if needed
+                if (result.refresh_required) {
+                    setTimeout(() => location.reload(), 1500);
+                }
+            } else {
+                displayResponse('Sorry, I didn\'t understand that command. Try saying "help" for available commands.');
+                showNotification('Command processing failed', 'warning');
+            }
+        } catch (error) {
+            console.error('Voice command processing error:', error);
+            displayResponse('Sorry, there was an error processing your command.');
+            showNotification('Error processing voice command', 'danger');
+        }
+        
+        updateVoiceStatus('ready', 'Ready to listen');
+    }
+    
+    // Wake word detection using microphone
+    async function startWakeWordDetection() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const audioContext = new AudioContext();
+            const source = audioContext.createMediaStreamSource(stream);
+            const analyser = audioContext.createAnalyser();
+            
+            source.connect(analyser);
+            analyser.fftSize = 256;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            function detectAudio() {
+                analyser.getByteFrequencyData(dataArray);
+                
+                // Simple audio level detection
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    sum += dataArray[i];
+                }
+                const average = sum / bufferLength;
+                
+                // If audio level is above threshold, start recognition
+                if (average > 30 && !isListening) {
+                    startVoiceRecognition();
+                }
+                
+                if (!isListening) {
+                    requestAnimationFrame(detectAudio);
+                }
+            }
+            
+            detectAudio();
+        } catch (error) {
+            console.error('Wake word detection error:', error);
+        }
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initSpeechRecognition();
+        
+        // Start wake word detection
+        setTimeout(startWakeWordDetection, 1000);
+        
+        showNotification('Voice commands ready! Say "SOLAR" to activate', 'info');
+    });
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        stopVoiceRecognition();
+    });
+</script>
+{% endblock %}

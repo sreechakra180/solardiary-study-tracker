@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLAR AI - Academic Diary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --bg-light: #f7fafc;
+            --bg-white: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-accent: linear-gradient(135deg, var(--accent-color), #f5576c);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--gradient-primary);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            transform: translateY(-1px);
+        }
+
+        .diary-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .diary-header {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .diary-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .diary-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .date-input {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary-custom {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            color: white;
+        }
+
+        .diary-summary {
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .diary-entries {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .diary-entry {
+            background: var(--bg-white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .diary-entry:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .entry-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .entry-type {
+            background: var(--gradient-accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .entry-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .entry-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .xp-section {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .xp-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .xp-reasoning {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .reflection-prompts {
+            background: var(--bg-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .reflection-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prompt-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid var(--primary-color);
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .diary-container {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+
+            .diary-header {
+                padding: 1.5rem;
+            }
+
+            .diary-title {
+                font-size: 2rem;
+            }
+
+            .summary-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .entry-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .entry-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>SOLAR AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/quad-degree">
+                            <i class="fas fa-chart-line me-1"></i>Quad Degree
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/gate-prep">
+                            <i class="fas fa-university me-1"></i>GATE Prep
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/diary">
+                            <i class="fas fa-book me-1"></i>Academic Diary
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="diary-container">
+        <!-- Diary Header -->
+        <div class="diary-header fade-in">
+            <h1 class="diary-title">
+                <i class="fas fa-book-open me-3"></i>Academic Diary
+            </h1>
+            <p class="diary-subtitle">Transform your learning journey into beautiful diary entries with AI-powered point assignment</p>
+            
+            <div class="date-selector">
+                <input type="date" class="date-input" id="dateSelector" value="">
+                <button class="btn-primary-custom" onclick="loadDiaryForDate()">
+                    <i class="fas fa-search"></i>View Entries
+                </button>
+                <button class="btn-primary-custom" onclick="loadTodayDiary()">
+                    <i class="fas fa-calendar-day"></i>Today
+                </button>
+            </div>
+        </div>
+
+        <!-- Diary Summary -->
+        <div id="diarySummary" class="diary-summary" style="display: none;">
+            <h3><i class="fas fa-chart-bar me-2"></i>Daily Summary</h3>
+            <div id="summaryContent"></div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading your academic diary...</p>
+        </div>
+
+        <!-- Diary Entries -->
+        <div id="diaryEntries" class="diary-entries">
+            <!-- Entries will be loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-book"></i>
+            <h3>No Diary Entries Yet</h3>
+            <p>Start your learning journey and your diary will automatically populate with beautiful entries!</p>
+            <a href="/quad-degree" class="btn-primary-custom">
+                <i class="fas fa-play me-2"></i>Start Studying
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Set today's date as default
+        document.getElementById('dateSelector').value = new Date().toISOString().split('T')[0];
+
+        // Load diary on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTodayDiary();
+        });
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').classList.add('active');
+            document.getElementById('diaryEntries').style.display = 'none';
+            document.getElementById('diarySummary').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').classList.remove('active');
+        }
+
+        function loadTodayDiary() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateSelector').value = today;
+            loadDiaryForDate();
+        }
+
+        async function loadDiaryForDate() {
+            const selectedDate = document.getElementById('dateSelector').value;
+            if (!selectedDate) return;
+
+            showLoading();
+
+            try {
+                // Load diary entries for the selected date
+                const entriesResponse = await fetch(`/api/diary/entries?start_date=${selectedDate}&end_date=${selectedDate}`);
+                const entriesData = await entriesResponse.json();
+
+                // Load diary summary for the selected date
+                const summaryResponse = await fetch(`/api/diary/summary/${selectedDate}`);
+                const summaryData = await summaryResponse.json();
+
+                if (entriesData.success && summaryData.success) {
+                    displayDiaryEntries(entriesData.entries);
+                    displayDiarySummary(summaryData.summary);
+                } else {
+                    showError('Failed to load diary data');
+                }
+            } catch (error) {
+                console.error('Error loading diary:', error);
+                showError('Error loading diary data');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayDiaryEntries(entries) {
+            const entriesContainer = document.getElementById('diaryEntries');
+            const emptyState = document.getElementById('emptyState');
+
+            if (entries.length === 0) {
+                entriesContainer.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            entriesContainer.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            entriesContainer.innerHTML = entries.map(entry => `
+                <div class="diary-entry slide-in">
+                    <div class="entry-header">
+                        <h3 class="entry-title">${entry.title}</h3>
+                        <span class="entry-type">${entry.entry_type.replace('_', ' ')}</span>
+                    </div>
+                    
+                    <div class="entry-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${new Date(entry.date).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-heart"></i>
+                            <span>${entry.emotional_tone.replace('_', ' ')}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${entry.location}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-cloud"></i>
+                            <span>${entry.weather}</span>
+                        </div>
+                    </div>
+
+                    <div class="entry-content">
+                        ${entry.content}
+                    </div>
+
+                    <div class="xp-section">
+                        <div class="xp-number">
+                            <i class="fas fa-star me-2"></i>${entry.xp_suggested} XP
+                        </div>
+                        <div class="xp-reasoning">
+                            <strong>AI Reasoning:</strong> ${entry.xp_reasoning}
+                        </div>
+                    </div>
+
+                    <div class="reflection-prompts">
+                        <div class="reflection-title">
+                            <i class="fas fa-lightbulb"></i>
+                            Reflection Prompts
+                        </div>
+                        ${entry.reflection_prompts.map(prompt => `
+                            <div class="prompt-item">${prompt}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayDiarySummary(summary) {
+            const summaryContainer = document.getElementById('diarySummary');
+            const summaryContent = document.getElementById('summaryContent');
+
+            if (summary.total_entries === 0) {
+                summaryContainer.style.display = 'none';
+                return;
+            }
+
+            summaryContainer.style.display = 'block';
+
+            summaryContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5><i class="fas fa-calendar-day me-2"></i>${summary.date}</h5>
+                        <p class="mb-0">${summary.summary}</p>
+                        <div class="mt-2">
+                            <strong>Dominant Emotion:</strong> 
+                            <span class="badge bg-light text-dark">${summary.dominant_emotion || 'Not specified'}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="summary-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">${summary.total_entries}</div>
+                                <div class="stat-label">Entries</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${summary.total_xp_suggested}</div>
+                                <div class="stat-label">AI XP</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${summary.key_achievements.length > 0 ? `
+                    <div class="mt-3">
+                        <h6><i class="fas fa-trophy me-2"></i>Key Achievements</h6>
+                        <div class="row">
+                            ${summary.key_achievements.map(achievement => `
+                                <div class="col-md-4">
+                                    <div class="alert alert-success alert-sm">
+                                        <i class="fas fa-check-circle me-2"></i>${achievement}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="mt-3">
+                    <h6><i class="fas fa-comments me-2"></i>Daily Reflection</h6>
+                    <div class="alert alert-info alert-sm">
+                        <i class="fas fa-quote-left me-2"></i>${summary.reflection}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            const entriesContainer = document.getElementById('diaryEntries');
+            entriesContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ${message}
+                </div>
+            `;
+            entriesContainer.style.display = 'block';
+            document.getElementById('diarySummary').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+
+        // Add some interactive features
+        function exportDiary() {
+            const selectedDate = document.getElementById('dateSelector').value;
+            if (!selectedDate) return;
+
+            // This would implement diary export functionality
+            alert('Diary export feature coming soon!');
+        }
+
+        function shareEntry(entryId) {
+            // This would implement entry sharing functionality
+            alert('Entry sharing feature coming soon!');
+        }
+    </script>
+</body>
+</html>

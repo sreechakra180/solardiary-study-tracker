@@ -1,0 +1,33 @@
+{
+  "user_id": "user_001",
+  "name": "Student",
+  "current_level": 1,
+  "total_xp": 0,
+  "xp_to_next_level": 1000,
+  "daily_xp_earned": 0,
+  "last_reset_date": "2025-09-19T18:46:02.166602",
+  "study_streak": 0,
+  "max_streak": 0,
+  "tracking_enabled": {
+    "quad_degree": true,
+    "gate_preparation": true,
+    "assignments": true,
+    "exams": true,
+    "mock_tests": true
+  },
+  "degree_programs": [
+    "IIT_Madras_DS",
+    "RGUKT_AI"
+  ],
+  "gate_target_score": 85.0,
+  "study_goals": {
+    "daily_hours": 5.0,
+    "weekly_assignments": 3,
+    "monthly_mock_tests": 4
+  },
+  "preferences": {
+    "voice_response_style": "encouraging",
+    "reminder_frequency": "medium",
+    "progress_notifications": true
+  }
+}

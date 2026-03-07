@@ -1,0 +1,37 @@
+# SOLAR AI Assistant Dependencies - Enhanced Version
+# Install with: pip install -r requirements.txt
+
+# Core AI and Machine Learning
+groq>=0.4.0
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+google-auth-oauthlib>=1.0.0
+google-auth-httplib2>=0.1.0
+
+# Voice Recognition and Text-to-Speech
+SpeechRecognition>=3.10.0
+pyttsx3>=2.90
+pyaudio>=0.2.11
+
+# Utilities and System
+schedule>=1.2.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Data Handling and Storage
+pickle-mixin>=1.0.2
+json5>=0.9.0
+
+# Date and Time
+pytz>=2023.3
+datetime>=5.1
+
+# Threading and Async
+threading2>=0.1.2
+
+# Additional utilities
+numpy>=1.24.0
+matplotlib>=3.7.0
+
+# Enhanced dependencies for Solo Leveling features
+python-dateutil>=2.8.2

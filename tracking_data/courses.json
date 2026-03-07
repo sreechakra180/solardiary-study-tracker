@@ -1,0 +1,123 @@
+[
+  {
+    "course_id": "IIT_DS_101",
+    "course_name": "Foundations of Data Science",
+    "degree_program": "IIT_Madras_DS",
+    "semester": 1,
+    "credits": 4,
+    "instructor": "Dr. Rajesh Kumar",
+    "start_date": "2024-01-15 00:00:00",
+    "end_date": "2024-05-15 00:00:00",
+    "weekly_hours": 4,
+    "difficulty_level": "beginner",
+    "prerequisites": [],
+    "learning_objectives": [
+      "Understand data science fundamentals",
+      "Python programming basics",
+      "Statistical concepts"
+    ]
+  },
+  {
+    "course_id": "IIT_DS_201",
+    "course_name": "Machine Learning Algorithms",
+    "degree_program": "IIT_Madras_DS",
+    "semester": 2,
+    "credits": 4,
+    "instructor": "Dr. Priya Sharma",
+    "start_date": "2024-08-01 00:00:00",
+    "end_date": "2024-12-01 00:00:00",
+    "weekly_hours": 5,
+    "difficulty_level": "intermediate",
+    "prerequisites": [
+      "IIT_DS_101",
+      "Mathematics"
+    ],
+    "learning_objectives": [
+      "Supervised learning",
+      "Unsupervised learning",
+      "Model evaluation"
+    ]
+  },
+  {
+    "course_id": "RGUKT_ECE_101",
+    "course_name": "Digital Electronics",
+    "degree_program": "RGUKT_ECE",
+    "semester": 1,
+    "credits": 3,
+    "instructor": "Prof. Srinivas Rao",
+    "start_date": "2024-01-15 00:00:00",
+    "end_date": "2024-05-15 00:00:00",
+    "weekly_hours": 3,
+    "difficulty_level": "intermediate",
+    "prerequisites": [
+      "Basic Electronics"
+    ],
+    "learning_objectives": [
+      "Logic gates",
+      "Combinational circuits",
+      "Sequential circuits"
+    ]
+  },
+  {
+    "course_id": "RGUKT_AI_301",
+    "course_name": "Deep Learning and Neural Networks",
+    "degree_program": "RGUKT_AI",
+    "semester": 3,
+    "credits": 4,
+    "instructor": "Dr. Anjali Patel",
+    "start_date": "2024-01-15 00:00:00",
+    "end_date": "2024-05-15 00:00:00",
+    "weekly_hours": 5,
+    "difficulty_level": "advanced",
+    "prerequisites": [
+      "Machine Learning",
+      "Linear Algebra"
+    ],
+    "learning_objectives": [
+      "Neural network architectures",
+      "Backpropagation",
+      "CNNs and RNNs"
+    ]
+  },
+  {
+    "course_id": "RGUKT_ML_201",
+    "course_name": "Advanced Machine Learning",
+    "degree_program": "RGUKT_ML",
+    "semester": 2,
+    "credits": 4,
+    "instructor": "Dr. Vikram Singh",
+    "start_date": "2024-08-01 00:00:00",
+    "end_date": "2024-12-01 00:00:00",
+    "weekly_hours": 4,
+    "difficulty_level": "advanced",
+    "prerequisites": [
+      "Machine Learning Fundamentals"
+    ],
+    "learning_objectives": [
+      "Ensemble methods",
+      "Reinforcement learning",
+      "Transfer learning"
+    ]
+  },
+  {
+    "course_id": "RGUKT_QUANTUM_401",
+    "course_name": "Quantum Computing Fundamentals",
+    "degree_program": "RGUKT_Quantum",
+    "semester": 4,
+    "credits": 4,
+    "instructor": "Dr. Arun Kumar",
+    "start_date": "2024-01-15 00:00:00",
+    "end_date": "2024-05-15 00:00:00",
+    "weekly_hours": 4,
+    "difficulty_level": "advanced",
+    "prerequisites": [
+      "Linear Algebra",
+      "Quantum Mechanics"
+    ],
+    "learning_objectives": [
+      "Qubits and quantum gates",
+      "Quantum algorithms",
+      "Quantum error correction"
+    ]
+  }
+]
