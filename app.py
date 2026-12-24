@@ -14,6 +14,8 @@ import logging
 from typing import Dict, List, Optional
 import uuid
 
+import web_data
+
 # Import SOLAR AI modules
 from solar_ai_complete import (
     UserProfile, EnhancedLevelingSystem, EnhancedVoiceInterface,
@@ -65,153 +67,65 @@ voice_commands = []   # Store recent voice commands
 @app.route('/')
 def index():
     """Main dashboard page"""
-    try:
-        # Get current user data
-        level_info = user_profile.get_level_progress()
-        
-        # Get dashboard data
-        dashboard_data = {
-            'level': level_info['level'],
-            'current_xp': level_info['current_xp'],
-            'xp_needed': level_info['xp_needed'],
-            'progress_percentage': level_info['progress_percentage'],
-            'daily_xp': level_info['daily_xp'],
-            'study_streak': user_profile.profile.get('study_streak', 0),
-            'max_streak': user_profile.profile.get('max_streak', 0),
-            'tracking_enabled': user_profile.profile.get('tracking_enabled', {}),
-            'degree_programs': user_profile.profile.get('degree_programs', []),
-            'gate_target_score': user_profile.profile.get('gate_target_score', 85.0)
-        }
-        
-        return render_template('index.html', dashboard_data=dashboard_data)
-    
-    except Exception as e:
-        logger.error(f"Dashboard error: {e}")
-        return render_template('error.html', error=str(e))
+    return render_template('dashboard.html', **web_data.dashboard(user_profile, data_storage, assignment_tracker))
 
 @app.route('/quad-degree')
 def quad_degree():
     """Quad-degree tracking page"""
-    try:
-        # Get quad-degree data
-        study_sessions = quad_tracker.get_all_sessions()
-        assignments = assignment_tracker.get_assignments_by_program("IIT_Madras_DS")
-        
-        quad_data = {
-            'study_sessions': study_sessions,
-            'assignments': assignments,
-            'degree_programs': ["IIT_Madras_DS", "RGUKT_ECE", "RGUKT_AI", "RGUKT_ML", "RGUKT_Quantum"],
-            'subjects': {
-                "IIT_Madras_DS": ["Data Science", "Machine Learning", "Statistics", "Python", "R"],
-                "RGUKT_ECE": ["Digital Electronics", "Analog Circuits", "Signals & Systems", "Communication"],
-                "RGUKT_AI": ["Artificial Intelligence", "Neural Networks", "Deep Learning", "Computer Vision"],
-                "RGUKT_ML": ["Machine Learning", "Pattern Recognition", "Data Mining", "Optimization"],
-                "RGUKT_Quantum": ["Quantum Mechanics", "Quantum Computing", "Quantum Algorithms"]
-            }
-        }
-        
-        return render_template('quad_degree.html', quad_data=quad_data)
-    
-    except Exception as e:
-        logger.error(f"Quad-degree page error: {e}")
-        return render_template('error.html', error=str(e))
+    courses, logged = web_data.courses(assignment_tracker), web_data.sessions(data_storage)
+    programs = []
+    for name in dict.fromkeys(c['program'] for c in courses):
+        mine = [c for c in courses if c['program'] == name]
+        hours = sum(x.duration_minutes for x in logged if x.program == name) / 60
+        programs.append({'id': name, 'name': name.replace('_', ' '), 'status': 'active' if hours else 'not started', 'progress': min(100, round(hours / 40 * 100)),
+                         'completed_courses': 0, 'total_courses': len(mine), 'earned_credits': 0, 'gpa': None})
+    rows = [{'id': c['id'], 'name': c['name'], 'code': c['id'], 'program': c['program'].replace('_', ' '), 'credits': c['credits'], 'status': 'in_progress', 'progress': 0, 'grade': None} for c in courses]
+    stats = {'total_courses': len(courses), 'completed_courses': 0, 'completion_rate': 0, 'current_gpa': 'N/A', 'total_credits': sum(c['credits'] for c in courses)}
+    return render_template('quad_degree.html', stats=stats, programs=programs, recent_courses=rows, get_status_class=lambda status: '', chart_labels=[], completed_data=[], in_progress_data=[], not_started_data=[])
 
 @app.route('/gate-preparation')
 def gate_preparation():
     """GATE preparation page"""
-    try:
-        # Get GATE data
-        gate_sessions = gate_tracker.get_all_sessions()
-        mock_tests = mock_test_scheduler.get_upcoming_tests(30)
-        study_plans = mock_test_scheduler.get_active_plans()
-        
-        gate_data = {
-            'gate_sessions': gate_sessions,
-            'mock_tests': mock_tests,
-            'study_plans': study_plans,
-            'subjects': ["Technical", "Aptitude", "Mathematics", "General Aptitude"],
-            'target_score': user_profile.profile.get('gate_target_score', 85.0),
-            'daily_hours_target': user_profile.profile.get('study_goals', {}).get('daily_hours', 5.0)
-        }
-        
-        return render_template('gate_preparation.html', gate_data=gate_data)
-    
-    except Exception as e:
-        logger.error(f"GATE preparation page error: {e}")
-        return render_template('error.html', error=str(e))
+    tests = web_data.mock_tests(mock_test_scheduler)
+    logged = data_storage.get_gate_sessions()
+    return render_template('tracker.html', heading='GATE preparation', icon='bullseye',
+        cards=[('Target score', user_profile.profile.get('gate_target_score', 85.0)), ('Practice sessions', len(logged)), ('Mock tests ahead', len(tests))],
+        tables=[('Practice sessions', ['Subject', 'Topic', 'Minutes', 'Accuracy'], [[g.subject, g.topic, g.duration_minutes, f'{g.accuracy_percentage:.0f}%'] for g in logged]),
+                ('Mock tests ahead', ['Subject', 'Date', 'Level'], [[t['subject'], t['when'].strftime('%d %b %Y'), t['difficulty_level']] for t in tests])])
 
 @app.route('/assignments-exams')
 def assignments_exams():
     """Assignments and exams tracking page"""
-    try:
-        # Get assignment and exam data
-        upcoming_assignments = assignment_tracker.get_upcoming_assignments(30)
-        upcoming_exams = assignment_tracker.get_upcoming_exams(30)
-        completed_assignments = assignment_tracker.get_completed_assignments(30)
-        
-        assignments_data = {
-            'upcoming_assignments': upcoming_assignments,
-            'upcoming_exams': upcoming_exams,
-            'completed_assignments': completed_assignments,
-            'assignment_types': ["Homework", "Project", "Lab", "Quiz", "Presentation"],
-            'exam_types': ["Midterm", "Final", "Quiz", "Lab Exam", "Oral Exam"],
-            'priority_levels': ["Low", "Medium", "High", "Critical"],
-            'courses': assignment_tracker.get_all_courses()
-        }
-        
-        return render_template('assignments_exams.html', assignments_data=assignments_data)
-    
-    except Exception as e:
-        logger.error(f"Assignments/Exams page error: {e}")
-        return render_template('error.html', error=str(e))
+    ahead, done = web_data.assignments(assignment_tracker), web_data.assignments(assignment_tracker, done=True)
+    exams = assignment_tracker.get_upcoming_exams(30)
+    options = [(c['id'], c['name']) for c in web_data.courses(assignment_tracker)]
+    return render_template('tracker.html', heading='Assignments and exams', icon='tasks',
+        cards=[('To do', len(ahead)), ('Completed', len(done)), ('Exams in 30 days', len(exams))],
+        form={'endpoint': 'add-assignment', 'button': 'Add assignment', 'fields': [('title', 'Title', 'text', None), ('course', 'Course', 'select', options), ('due_date', 'Due date', 'date', None),
+              ('priority', 'Priority', 'select', [(x, x.title()) for x in ('low', 'medium', 'high', 'critical')])]},
+        tables=[('To do', ['Title', 'Course', 'Due', 'Priority'], [[a['title'], a['course'], a['due'].strftime('%d %b %Y'), a['priority']] for a in ahead]),
+                ('Completed', ['Title', 'Course', 'Marks'], [[a['title'], a['course'], f"{a['marks']} / {a['max_marks']}"] for a in done])])
 
 @app.route('/mock-tests')
 def mock_tests():
     """Mock test scheduling page"""
-    try:
-        # Get mock test data
-        scheduled_tests = mock_test_scheduler.get_upcoming_tests(30)
-        completed_tests = mock_test_scheduler.get_completed_tests(30)
-        study_plans = mock_test_scheduler.get_active_plans()
-        
-        mock_test_data = {
-            'scheduled_tests': scheduled_tests,
-            'completed_tests': completed_tests,
-            'study_plans': study_plans,
-            'subjects': ["Technical", "Aptitude", "Mathematics", "Mixed"],
-            'difficulty_levels': ["Easy", "Medium", "Hard", "Mixed"],
-            'target_score': user_profile.profile.get('gate_target_score', 85.0)
-        }
-        
-        return render_template('mock_tests.html', mock_test_data=mock_test_data)
-    
-    except Exception as e:
-        logger.error(f"Mock tests page error: {e}")
-        return render_template('error.html', error=str(e))
+    ahead, done = web_data.mock_tests(mock_test_scheduler), web_data.mock_tests(mock_test_scheduler, done=True)
+    return render_template('tracker.html', heading='Mock tests', icon='clock',
+        cards=[('Scheduled', len(ahead)), ('Completed', len(done)), ('Target score', user_profile.profile.get('gate_target_score', 85.0))],
+        form={'endpoint': 'schedule-mock-test', 'button': 'Schedule test', 'fields': [('subject', 'Subject', 'select', [(x, x) for x in ('Technical', 'Aptitude', 'Mathematics', 'Mixed')]),
+              ('scheduled_date', 'Date', 'date', None), ('difficulty_level', 'Level', 'select', [(x, x.title()) for x in ('easy', 'medium', 'hard')])]},
+        tables=[('Scheduled', ['Subject', 'Date', 'Level', 'Minutes'], [[t['subject'], t['when'].strftime('%d %b %Y'), t['difficulty_level'], t['duration_minutes']] for t in ahead]),
+                ('Completed', ['Subject', 'Date', 'Score', 'Accuracy'], [[t['subject'], t['when'].strftime('%d %b %Y'), t.get('score'), t.get('accuracy_percentage')] for t in done])])
 
 @app.route('/progress')
 def progress():
-    """Progress visualization page"""
-    try:
-        # Get progress data
-        level_info = user_profile.get_level_progress()
-        study_sessions = quad_tracker.get_all_sessions()
-        gate_sessions = gate_tracker.get_all_sessions()
-        
-        progress_data = {
-            'level_info': level_info,
-            'study_sessions': study_sessions,
-            'gate_sessions': gate_sessions,
-            'study_streak': user_profile.profile.get('study_streak', 0),
-            'max_streak': user_profile.profile.get('max_streak', 0),
-            'daily_goals': user_profile.profile.get('study_goals', {})
-        }
-        
-        return render_template('progress.html', progress_data=progress_data)
-    
-    except Exception as e:
-        logger.error(f"Progress page error: {e}")
-        return render_template('error.html', error=str(e))
+    """Progress page, with the form for logging a study session"""
+    logged, level = web_data.sessions(data_storage), user_profile.get_level_progress()
+    return render_template('tracker.html', heading='Progress', icon='chart-line',
+        cards=[('Level', level['level']), ('XP', f"{level['current_xp']} / {level['xp_needed']}"), ('Hours logged', round(sum(x.duration_minutes for x in logged) / 60, 1))],
+        form={'endpoint': 'log-study-session', 'button': 'Log session', 'fields': [('subject', 'Topic', 'text', None), ('degree_program', 'Program', 'select', [(x, x.replace('_', ' ')) for x in user_profile.profile.get('degree_programs', [])]),
+              ('duration_minutes', 'Minutes', 'number', None), ('notes', 'Notes', 'text', None)]},
+        tables=[('Study sessions', ['Topic', 'Program', 'Minutes', 'XP', 'When'], [[x.topic, x.program.replace('_', ' '), x.duration_minutes, x.xp_earned, x.start_time.strftime('%d %b, %H:%M')] for x in logged])])
 
 @app.route('/voice-command')
 def voice_command():
@@ -329,62 +243,21 @@ def log_study_session_with_diary():
 
 @app.route('/api/log-study-session', methods=['POST'])
 def log_study_session():
-    """API endpoint to log study session"""
+    """Log a study session, give XP and write a diary entry"""
     try:
         data = request.json
-        
-        session = StudySession(
-            session_id=f"session_{int(time.time())}",
-            degree_program=data.get('degree_program', 'IIT_Madras_DS'),
-            subject=data.get('subject', 'General'),
-            start_time=datetime.now() - timedelta(minutes=data.get('duration_minutes', 60)),
-            end_time=datetime.now(),
-            duration_minutes=data.get('duration_minutes', 60),
-            topics_covered=data.get('topics_covered', []),
-            notes=data.get('notes', '')
-        )
-        
-        # Log with quad tracker
-        success = quad_tracker.log_study_session(session)
-        
-        # Process with diary system for AI point assignment
-        session_data = {
-            'session_id': session.session_id,
-            'program': session.degree_program,
-            'topic': session.subject,
-            'duration_minutes': session.duration_minutes,
-            'start_time': session.start_time.isoformat(),
-            'end_time': session.end_time.isoformat(),
-            'notes': session.notes,
-            'topics_covered': session.topics_covered
-        }
-        diary_success, diary_message = solar_ai_diary.process_study_session_with_diary(session_data)
-        
-        if success:
-            # Calculate XP using AI-suggested points if available
-            if diary_success:
-                import re
-                xp_match = re.search(r'(\d+) XP', diary_message)
-                xp_earned = int(xp_match.group(1)) if xp_match else leveling_system.calculate_study_session_xp(
-                    session.duration_minutes, session.subject, data.get('focus_score', 0.8)
-                )
-            else:
-                xp_earned = leveling_system.calculate_study_session_xp(
-                    session.duration_minutes, session.subject, data.get('focus_score', 0.8)
-                )
-            
-            leveled_up = user_profile.add_xp(xp_earned, "study_session")
-            
-            return jsonify({
-                'success': True,
-                'xp_earned': xp_earned,
-                'leveled_up': leveled_up,
-                'new_level': user_profile.profile['current_level'] if leveled_up else None,
-                'diary_message': diary_message if diary_success else None
-            })
-        else:
-            return jsonify({'success': False, 'error': 'Failed to log session'})
-    
+        minutes = int(data.get('duration_minutes') or data.get('duration') or 60)
+        program, topic, notes = data.get('degree_program', 'IIT_Madras_DS'), data.get('subject', 'General'), data.get('notes', '')
+        success, message, xp_earned = quad_tracker.log_study_session(program, minutes / 60, 'Self Study', topic, notes)
+        if not success:
+            return jsonify({'success': False, 'error': message})
+        now = datetime.now()
+        diary_success, diary_message = solar_ai_diary.process_study_session_with_diary({
+            'session_id': f'session_{now:%Y%m%d_%H%M%S}', 'program': program, 'topic': topic, 'duration_minutes': minutes, 'notes': notes,
+            'start_time': (now - timedelta(minutes=minutes)).isoformat(), 'end_time': now.isoformat()})
+        leveled_up = user_profile.add_xp(xp_earned, "study_session")
+        return jsonify({'success': True, 'message': message, 'xp_earned': xp_earned, 'leveled_up': leveled_up,
+                        'new_level': user_profile.profile['current_level'] if leveled_up else None, 'diary_message': diary_message if diary_success else None})
     except Exception as e:
         logger.error(f"Log study session API error: {e}")
         return jsonify({'success': False, 'error': str(e)})
@@ -393,27 +266,7 @@ def log_study_session():
 def add_assignment():
     """API endpoint to add assignment"""
     try:
-        data = request.json
-        
-        assignment = Assignment(
-            assignment_id=f"assignment_{int(time.time())}",
-            title=data['title'],
-            course=data['course'],
-            assignment_type=AssignmentType(data.get('assignment_type', 'Homework')),
-            due_date=datetime.fromisoformat(data['due_date']),
-            priority=PriorityLevel(data.get('priority', 'Medium')),
-            max_marks=data.get('max_marks', 100),
-            description=data.get('description', ''),
-            requirements=data.get('requirements', [])
-        )
-        
-        success = assignment_tracker.add_assignment(assignment)
-        
-        return jsonify({
-            'success': success,
-            'assignment_id': assignment.assignment_id
-        })
-    
+        return jsonify({'success': True, 'message': 'Assignment added', 'assignment_id': web_data.add_assignment(assignment_tracker, request.json)})
     except Exception as e:
         logger.error(f"Add assignment API error: {e}")
         return jsonify({'success': False, 'error': str(e)})
@@ -519,25 +372,7 @@ def end_gate_session():
 def schedule_mock_test():
     """API endpoint to schedule mock test"""
     try:
-        data = request.json
-        
-        mock_test = MockTest(
-            test_id=f"mock_test_{int(time.time())}",
-            subject=data['subject'],
-            scheduled_date=datetime.fromisoformat(data['scheduled_date']),
-            duration_minutes=data.get('duration_minutes', 180),
-            difficulty_level=data.get('difficulty_level', 'Medium'),
-            target_score=data.get('target_score', user_profile.profile.get('gate_target_score', 85.0)),
-            topics=data.get('topics', [])
-        )
-        
-        success = mock_test_scheduler.schedule_test(mock_test)
-        
-        return jsonify({
-            'success': success,
-            'test_id': mock_test.test_id
-        })
-    
+        return jsonify({'success': True, 'message': 'Mock test scheduled', 'test_id': web_data.schedule_mock_test(mock_test_scheduler, request.json)})
     except Exception as e:
         logger.error(f"Schedule mock test API error: {e}")
         return jsonify({'success': False, 'error': str(e)})
@@ -548,7 +383,7 @@ def complete_mock_test():
     try:
         data = request.json
         
-        success = mock_test_scheduler.complete_test(
+        success = mock_test_scheduler.complete_mock_test(
             data['test_id'],
             data['score_obtained'],
             data.get('accuracy_percentage', 75.0),

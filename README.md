@@ -1,40 +1,72 @@
-# SolarDiary - AI-Driven Gamified Journaling Engine
+# SolarDiary: Study Tracker
 
-An academic logging and gamified journaling engine that parses academic events and calculates emotional metrics using abstract factories and structured data models.
+Logs study sessions, gives points for them and writes a diary entry for each one.
 
-# Overview
-Students struggle to track their academic progress, milestones, and emotional health across dense schedules. Traditional organizers are static lists that fail to provide insight into behavioral patterns. `SolarDiary` introduces an AI-driven journaling and logging system. Built in Python, it parses academic events (exams, study sessions, achievements) using structured schemas, calculates progress metrics, maps entries to emotional tones (e.g. motivated, frustrated, proud), and runs a gamified point-allocation algorithm to track academic engagement over time.
+<!-- demo:start -->
+[![Watch the demo of SolarDiary: Study Tracker](./demo-thumbnail.jpg)](https://drive.google.com/file/d/1cAPnlUYOxPQi7aSZ_UhKK7nvZewSUJFl/view)
 
-# Core Engineering Highlights
-* **Abstract Log Parsing Engine**: Deploys object-oriented architecture (`diary_system.py`) to parse diverse event payloads (study durations, exam scores) into standard diary formats.
-* **Behavioral Metric Calculators**: Evaluates data inputs to categorize sessions into specific emotional states and priority tiers.
-* **Gamified Point Allocation**: Implements a rules-based scoring algorithm that awards progress points based on study achievements and task completions.
-* **Relational JSON Exporter**: Exports session metrics to standardized JSON schemas, enabling easy integration with external databases.
+**[Watch the video on Google Drive](https://drive.google.com/file/d/1cAPnlUYOxPQi7aSZ_UhKK7nvZewSUJFl/view)** (3:09, AI voice) · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
-# What Makes This Project Different
-`SolarDiary` is built on strict OOP principles, using custom Enumerations (`DiaryEntryType`, `EmotionalTone`, `PriorityLevel`) and Dataclasses to guarantee data integrity. Instead of simple text files, it treats every daily log as a structured node, tracking study times, milestones, and emotional outcomes to create a clean timeline for behavioral analytics.
+**Status:** Completed - live tested locally
+<!-- demo:end -->
 
-# System Architecture
+## The problem
+
+Students spread their study notes, deadlines and test plans over many apps, and lose sight of how much they really did.
+
+## What it does
+
+- Study session log with points and levels
+- Assignments and mock test planner
+- Diary entries generated from each session
+- Progress charts
+- Voice command page
+
+## How it works
+
 ```mermaid
-graph TD
-    Raw[Raw Event Input] --> |Parse Attributes| Parser[Log Parsing Engine]
-    Parser --> |Compute Sentiment| ToneMapper[Emotional Tone Classifier]
-    Parser --> |Evaluate Metrics| Scorer[Point Allocation Rules]
-    ToneMapper & Scorer --> |Compile Node| DataNode[Structured Dataclass]
-    DataNode --> |JSON Export| Storage[JSON Storage Files]
+flowchart LR
+    n00["Web pages<br/>Dashboard and forms"]
+    n10["Flask app<br/>app.py"]
+    n20["Trackers<br/>Sessions, tests, tasks"]
+    n21["Diary system<br/>Turns logs into text"]
+    n30["JSON files<br/>tracking_data/"]
+    n00 --> n10
+    n10 --> n20
+    n10 --> n21
+    n20 --> n30
+    n21 --> n30
 ```
-* **Ingestion Core**: Structured classes reading input dates, durations, and text.
-* **Sentiment Mapper**: Logical classifications determining session emotional states.
-* **Ledger Engine**: Computes progress scores and logs entries to JSON files.
 
-# Tech Stack & Engineering Rationale
-* **Python** -> Native support for structured dataclasses, abstract base classes, and JSON utilities.
-* **Object-Oriented Design** -> Ensures high code extensibility and strict data validation rules.
-* **Logging Libs** -> Comprehensive system execution auditing.
+## Components
 
-# Future Expansion
-* **LLM Analysis Pipeline**: Connect the output JSON files to local LLMs to generate weekly behavioral summaries.
-* **Dynamic Analytics UI**: Build a frontend dashboard to plot points, study hours, and emotional trends over time.
+| Part | Where | What it does |
+|---|---|---|
+| Web app | `app.py` | Routes and API |
+| Page data | `web_data.py` | Connects pages to the trackers |
+| Trackers | `tracking_systems.py` | Sessions, GATE, points |
+| Assignments | `assignment_exam_tracker.py` | Courses, assignments, exams |
+| Diary | `diary_system.py` | Turns sessions into entries |
+| Templates | `templates/` | Pages |
 
-# Developer Notes
-This logging engine was built to prototype gamified tracking systems. Iterative design replaced complex conditional chains with clean Object-Oriented design patterns, proving that structured data models are critical for behavioral tracking.
+## Design decisions
+
+- JSON files keep the data readable and easy to back up
+- One generic page template serves four trackers
+
+## Run it
+
+```
+pip install flask flask-socketio flask-cors SpeechRecognition pyttsx3 pyaudio
+python app.py
+```
+
+## Built with
+
+Python, Flask, Socket.IO, JSON storage, Chart.js, Bootstrap
+
+## Known limits
+
+- Google Drive sync is a placeholder
+- Diary text comes from templates
+- One user only, with no login

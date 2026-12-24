@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} - SOLAR AI{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-{{ icon }} me-2"></i>{{ heading }}</h2>
+<div class="row mb-4">
+  {% for label, value in cards %}
+  <div class="col-md-4 mb-3"><div class="card"><div class="card-body"><p class="text-muted mb-1">{{ label }}</p><h3 class="mb-0">{{ value }}</h3></div></div></div>
+  {% endfor %}
+</div>
+{% if form %}
+<div class="card mb-4"><div class="card-body">
+  <form id="trackerForm" class="row g-3 align-items-end">
+    {% for name, label, kind, options in form.fields %}
+    <div class="col-md"><label class="form-label" for="f_{{ name }}">{{ label }}</label>
+      {% if kind == 'select' %}<select class="form-select" id="f_{{ name }}" name="{{ name }}">{% for value, text in options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</select>
+      {% else %}<input class="form-control" id="f_{{ name }}" name="{{ name }}" type="{{ kind }}" {% if name != 'notes' %}required{% endif %}>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="col-md-auto"><button class="btn btn-primary" type="submit">{{ form.button }}</button></div>
+  </form>
+</div></div>
+{% endif %}
+{% for title, columns, rows in tables %}
+<div class="card mb-4"><div class="card-body"><h5>{{ title }}</h5>
+  {% if rows %}
+  <table class="table"><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  {% else %}<p class="text-muted mb-0">Nothing here yet.</p>{% endif %}
+</div></div>
+{% endfor %}
+{% endblock %}
+{% block extra_js %}
+{% if form %}
+<script>
+document.getElementById('trackerForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const result = await apiCall('{{ form.endpoint }}', Object.fromEntries(new FormData(event.target)));
+  showNotification(result.success ? (result.message || 'Saved') : result.error, result.success ? 'success' : 'danger');
+  if (result.success) setTimeout(() => location.reload(), 1200);
+});
+</script>
+{% endif %}
+{% endblock %}

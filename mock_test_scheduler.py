@@ -6,7 +6,7 @@ import os
 import datetime
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional, Tuple
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import random
 
 @dataclass
